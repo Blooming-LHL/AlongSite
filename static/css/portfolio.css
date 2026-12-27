@@ -353,8 +353,9 @@
 .life-gallery { grid-column:1; grid-row:2; min-width:0; }
 .life-gallery summary { list-style:none; cursor:pointer; width:min(100%,300px); text-align:center; }
 .life-gallery summary::-webkit-details-marker { display:none; }
-.life-stack { display:grid; padding:24px 0 18px; }
-.life-stack > span { grid-area:1/1; width:57%; justify-self:center; padding:6px; background:white; border:1px solid #eee9f6; border-radius:6px; box-shadow:0 5px 15px #28144420; transform:rotate(-3deg); z-index:2; }
+/* Long captions must not widen the track behind the rotated photos. */
+.life-stack { display:grid; grid-template-columns:minmax(0,1fr); padding:30px 0 22px; }
+.life-stack > span { grid-area:1/1; min-width:0; width:54%; justify-self:center; padding:6px; background:white; border:1px solid #eee9f6; border-radius:6px; box-shadow:0 5px 15px #28144420; transform:rotate(-3deg); z-index:2; }
 .life-stack > span:nth-child(2) { transform:translate(-30%,-6%) rotate(-14deg); z-index:1; }
 .life-stack > span:nth-child(3) { transform:translate(30%,-5%) rotate(13deg); z-index:1; }
 .life-stack img { display:block; width:100%; aspect-ratio:4/3; object-fit:cover; }
