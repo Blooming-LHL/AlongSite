@@ -10,6 +10,7 @@
     "content:check": "node scripts/publish-content.mjs --check",
     "content:dry-run": "node scripts/publish-content.mjs --dry-run",
     "content:sync": "node scripts/publish-content.mjs --write",
+    "photos": "node scripts/photos.mjs",
     "dev": "hugo server --buildDrafts --disableFastRender",
     "build:hugo": "hugo --cleanDestinationDir --gc --minify",
     "build:search": "pagefind --site public",
@@ -18,9 +19,11 @@
     "test": "node --test"
   },
   "dependencies": {
+    "mermaid": "11.17.2",
     "yaml": "2.9.1"
   },
   "devDependencies": {
+    "heic-to": "1.6.7",
     "pagefind": "1.5.2"
   }
 }

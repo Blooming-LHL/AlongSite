@@ -49,7 +49,7 @@ test('profile shows concise work and education, no research or detailed internsh
     assert.match(html,/OPPO/);
     assert.match(html,/阿里云|Alibaba Cloud/);
     assert.doesNotMatch(html,/心潮|Shopify|13432003979|lhl1458169154|待补充|待上传|Coming soon|work-card|skills-table|project-architecture/);
-    for(const id of ['skills','cv']) {
+    for(const id of ['cv']) {
       const section=html.match(new RegExp(`<section class="profile-reserved" id="${id}"[\\s\\S]*?<\\/section>`))[0];
       assert.match(section,/data-pagefind-ignore/);
       assert.equal((section.match(/<h2 /g)||[]).length,1);
@@ -67,7 +67,13 @@ test('profile shows concise work and education, no research or detailed internsh
     assert.equal((html.match(/href="\/blog\/"/g)||[]).length,1);
     assert.match(html,/<img src="\/images\/portrait\.jpg" alt=/);
     assert.doesNotMatch(html,/profile-photo-placeholder/);
-    assert.match(html,/id="interests"/);
+    assert.doesNotMatch(html,/id="interests"/);
+    assert.match(html,/id="projects"[\s\S]*id="skills"[\s\S]*id="beyond-work"[\s\S]*id="cv"/);
+    const skills=html.match(/id="skills"[\s\S]*?<\/section>/)[0];
+    for(const skill of ['Java','Python','Git','Docker','MySQL','Kubernetes','Redis','RocketMQ','RAG','AI Agents','DeepEval']) {
+      assert.ok(skills.includes(`<li>${skill}</li>`));
+    }
+    assert.match(html,html === en ? /badminton/ : /羽毛球/);
   }
   assert.match(en,/id="profile-heading">Henglong Liang/);
   assert.match(zh,/id="profile-heading">梁恒龙/);

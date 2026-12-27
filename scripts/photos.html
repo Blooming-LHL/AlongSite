@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>生活相册 · ALong</title>
+<style>
+body{background:#f8f6fd;color:#272344;font:16px/1.6 system-ui;margin:6vh auto;width:min(90%,480px)}
+form{display:grid;gap:18px;background:white;padding:28px;border:1px solid #e7e0f3;border-radius:20px}
+input,button{font:inherit;padding:10px;border:1px solid #ddd5ec;border-radius:9px;min-width:0}
+button{background:#6843c5;color:white;cursor:pointer}button:disabled{opacity:.55;cursor:default}output{overflow-wrap:anywhere}img{width:100%;max-height:36vh;object-fit:contain}
+</style>
+<h1>生活相册</h1>
+<p>支持 HEIC、HEIF、JPEG、PNG 和 WebP。选择照片后自动生成 JPEG 预览并移除定位信息。中英文页面共用同一标题。</p>
+<form>
+<input type="file" accept=".heic,.heif,image/heic,image/heif,image/jpeg,image/png,image/webp" required aria-label="选择照片">
+<img hidden alt="照片预览">
+<input type="text" required maxlength="120" placeholder="给这张照片写个标题" aria-label="照片标题">
+<button disabled>保存到相册</button>
+<output aria-live="polite"></output>
+</form>
+<script>
+const form = document.querySelector('form');
+const [file, caption, button, status] = form.elements;
+const preview = document.querySelector('img');
+let selection = 0;
+let jpeg;
+
+async function detectType(photo) {
+  const bytes = new Uint8Array(await photo.slice(0, 64).arrayBuffer());
+  const text = String.fromCharCode(...bytes);
+  if (text.startsWith('\xff\xd8\xff')) return 'image/jpeg';
+  if (text.startsWith('\x89PNG\r\n\x1a\n')) return 'image/png';
+  if (text.startsWith('RIFF') && text.slice(8, 12) === 'WEBP') return 'image/webp';
+  if (text.slice(4, 8) === 'ftyp' && /^(heic|heix|hevc|hevx|heim|heis|hevm|hevs|mif1|msf1)$/.test(text.slice(8, 12))) return 'image/heic';
+  return null;
+}
+
+async function prepare(photo, type) {
+  // Discard the MIME type inferred from the filename.
+  const blob = photo.slice(0, photo.size, type);
+  let bitmap;
+  try {
+    bitmap = await createImageBitmap(blob, { imageOrientation: 'from-image' });
+  } catch (error) {
+    if (type !== 'image/heic') throw error;
+    const { heicTo } = await import('/heic-to.js');
+    bitmap = await heicTo({ blob, type: 'bitmap' });
+  }
+  try {
+    const canvas = document.createElement('canvas');
+    const scale = Math.min(1, 1920 / Math.max(bitmap.width, bitmap.height));
+    canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+    canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = 'white';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    return canvas.toDataURL('image/jpeg', 0.87);
+  } finally {
+    bitmap.close();
+  }
+}
+
+file.onchange = async () => {
+  const current = ++selection;
+  const photo = file.files[0];
+  jpeg = null;
+  button.disabled = true;
+  preview.hidden = true;
+  preview.removeAttribute('src');
+  status.value = '';
+  if (!photo) return;
+  if (photo.size > 50 * 1024 * 1024) {
+    status.value = '照片超过 50 MB，请先缩小文件。';
+    return;
+  }
+  let type;
+  try {
+    type = await detectType(photo);
+    if (current !== selection) return;
+    if (!type) {
+      status.value = '无法识别文件内容。请选择 HEIC、HEIF、JPEG、PNG 或 WebP 照片。';
+      return;
+    }
+    const format = type === 'image/heic' ? 'HEIC / HEIF' : type.slice(6).toUpperCase();
+    status.value = '已识别 ' + format + '，正在生成预览…';
+    const result = await prepare(photo, type);
+    if (current !== selection) return;
+    preview.src = result;
+    await preview.decode();
+    if (current !== selection) return;
+    preview.hidden = false;
+    jpeg = result.split(',')[1];
+    button.disabled = false;
+    status.value = format + ' → JPEG · ' + preview.naturalWidth + ' × ' + preview.naturalHeight + ' · 已移除原图元数据';
+  } catch (error) {
+    if (current !== selection) return;
+    console.error(error);
+    status.value = type === 'image/heic'
+      ? '无法解码这张 HEIC / HEIF 照片。请尝试用“预览”导出为 JPEG 后重试。'
+      : '无法读取照片，请检查文件是否完整。';
+  }
+};
+
+form.onsubmit = async event => {
+  event.preventDefault();
+  if (!jpeg || button.disabled) return;
+  file.disabled = caption.disabled = button.disabled = true;
+  try {
+    const response = await fetch('/photos', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({jpeg,title:caption.value})});
+    if (response.ok) {
+      form.reset();
+      preview.hidden = true;
+      preview.removeAttribute('src');
+      jpeg = null;
+    }
+    status.value = await response.text();
+  } catch {
+    status.value = '无法连接本地上传服务，请确认 npm run photos 正在运行。';
+  } finally {
+    file.disabled = caption.disabled = false;
+    button.disabled = !jpeg;
+  }
+};
+</script>
+</html>

@@ -1,0 +1,12 @@
+- en: AI applications
+  zh: AI 应用
+  items: [RAG, AI Agents, DeepEval]
+- en: Programming Languages
+  zh: 编程语言
+  items: [Java, Python]
+- en: Data
+  zh: 数据
+  items: [MySQL, Redis, RocketMQ]
+- en: Development & Infrastructure
+  zh: 开发与基础设施
+  items: [Git, Docker, Kubernetes]

@@ -1,6 +1,11 @@
 {{ $context := partial "profile-context.html" . }}
 {{ $profile := $context.profile }}{{ $ui := $context.ui }}
 {{ $projects := where (where site.RegularPages "Section" "projects") "Params.featured" true }}
+{{ $ordered := slice }}
+{{ range $projects }}
+  {{ $month := .Params.case_study.month | default (.Date.Format "2006-01") }}
+  {{ $ordered = $ordered | append (dict "page" . "date" (printf "%s-%s" $month (.Date.Format "02"))) }}
+{{ end }}
 <article class="profile-content" data-pagefind-body>
   <section class="profile-hero" id="overview" aria-labelledby="profile-heading">
     <div class="profile-identity">
@@ -21,21 +26,53 @@
   </section>
   <section class="profile-section" id="experience" aria-labelledby="experience-heading">
     <header class="profile-section-heading"><p class="profile-eyebrow">01 / EXPERIENCE</p><h2 id="experience-heading">{{ $ui.experience_title }}</h2></header>
-    {{ range $profile.experience }}<div class="resume-row"><div class="resume-period">{{ .period }}<span>{{ .kind }}</span></div><div><h3>{{ .title }}</h3><p class="resume-organization">{{ .organization }}{{ with .department }}<span> · {{ . }}</span>{{ end }}</p></div></div>{{ end }}
+    <ol class="resume-timeline" role="list" data-resume-timeline>
+      {{ range $profile.experience }}
+      <li class="resume-row">
+        <div class="resume-period">{{ .period }}<span>{{ .kind }}</span></div>
+        <div><h3>{{ .title }}</h3><p class="resume-organization">{{ .organization }}{{ with .department }}<span> · {{ . }}</span>{{ end }}</p></div>
+      </li>
+      {{ end }}
+    </ol>
   </section>
   <section class="profile-section" id="education" aria-labelledby="education-heading">
     <header class="profile-section-heading"><p class="profile-eyebrow">02 / EDUCATION</p><h2 id="education-heading">{{ $ui.education_title }}</h2></header>
-    {{ range $profile.education }}<div class="resume-row"><div class="resume-period">{{ .period }}</div><div><h3>{{ .title }}</h3><p class="resume-organization">{{ .organization }}</p><p class="resume-description">{{ .description }}</p></div></div>{{ end }}
-  </section>
-  <section class="profile-section profile-interests" id="interests" aria-labelledby="interests-heading"{{ if not $profile.interests }} data-pagefind-ignore{{ end }}>
-    <header class="profile-section-heading"><p class="profile-eyebrow">03 / INTERESTS</p><h2 id="interests-heading">{{ $ui.interests_title }}</h2></header>
-    {{ with $profile.interests }}<div class="profile-interest-copy">{{ . | markdownify }}</div>{{ end }}
+    <ol class="resume-timeline" role="list" data-resume-timeline>
+      {{ range $profile.education }}
+      <li class="resume-row">
+        <div class="resume-period">{{ .period }}</div>
+        <div><h3>{{ .title }}</h3><p class="resume-organization">{{ .organization }}</p><p class="resume-description">{{ .description }}</p></div>
+      </li>
+      {{ end }}
+    </ol>
   </section>
   <section class="{{ if $projects }}profile-section profile-projects{{ else }}profile-reserved{{ end }}" id="projects" aria-labelledby="projects-heading" data-pagefind-ignore>
     {{ if $projects }}
-    <header class="profile-section-heading"><p class="profile-eyebrow">04 / SELECTED WORK</p><h2 id="projects-heading">{{ $ui.reserved.projects }}</h2></header>
-    <div class="profile-project-list">{{ range $index, $project := $projects.ByWeight }}{{ partial "profile-project-card.html" (dict "project" $project "ui" $ui "index" $index) }}{{ end }}</div>
+    <header class="profile-section-heading"><p class="profile-eyebrow">03 / SELECTED WORK</p><h2 id="projects-heading">{{ $ui.reserved.projects }}</h2></header>
+    <div class="profile-project-list">{{ range $index, $project := sort $ordered "date" "desc" }}{{ partial "profile-project-card.html" (dict "project" $project.page "lang" $context.lang "ui" $ui "index" $index) }}{{ end }}</div>
     {{ else }}<h2 id="projects-heading">{{ $ui.reserved.projects }}</h2>{{ end }}
   </section>
-  {{ range $id := slice "skills" "cv" }}<section class="profile-reserved" id="{{ $id }}" aria-labelledby="{{ $id }}-heading" data-pagefind-ignore><h2 id="{{ $id }}-heading">{{ index $ui.reserved $id }}</h2></section>{{ end }}
+  <section class="profile-section profile-split" id="skills" aria-labelledby="skills-heading">
+    <header class="profile-section-heading">
+      <p class="profile-eyebrow">04 / TECHNICAL SKILLS</p>
+      <h2 id="skills-heading">{{ $ui.toolkit_heading }}</h2>
+    </header>
+    <div class="toolkit-grid">
+      {{ range hugo.Data.toolkit }}
+      <div>
+        <h3>{{ index . $context.lang }}</h3>
+        <ul role="list">{{ range .items }}<li>{{ . }}</li>{{ end }}</ul>
+      </div>
+      {{ end }}
+    </div>
+  </section>
+  <section class="profile-section profile-split" id="beyond-work" aria-labelledby="beyond-heading">
+    <header class="profile-section-heading">
+      <p class="profile-eyebrow">05 / BEYOND WORK</p>
+      <h2 id="beyond-heading">{{ $ui.beyond_heading }}</h2>
+    </header>
+    {{ partial "life-gallery.html" $context.lang }}
+    <div class="beyond-copy">{{ $profile.beyond_work | markdownify }}</div>
+  </section>
+  <section class="profile-reserved" id="cv" aria-labelledby="cv-heading" data-pagefind-ignore><h2 id="cv-heading">{{ $ui.reserved.cv }}</h2></section>
 </article>

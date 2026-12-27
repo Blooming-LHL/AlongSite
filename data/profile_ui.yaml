@@ -60,7 +60,8 @@ zh:
     cv: 简历
   photo_placeholder: 梁恒龙的个人照片预留区域
   photo_caption: 个人照片
-  interests_title: 研究兴趣
+  toolkit_heading: 我常用的技术
+  beyond_heading: 永远积极向上
 en:
   lang: en
   locale: en_US
@@ -125,4 +126,5 @@ en:
     cv: Résumé
   photo_placeholder: Reserved space for a portrait of Henglong Liang
   photo_caption: PORTRAIT
-  interests_title: Interests
+  toolkit_heading: Tools I work with.
+  beyond_heading: Be positive Forever

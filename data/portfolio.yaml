@@ -1,6 +1,12 @@
 # Public profile. Facts from the supplied 2025 résumé and the author's current-role update.
 # OPPO start date is author-confirmed (2026.07); no responsibilities have been supplied.
 zh:
+  beyond_work: |
+    说到怎么生活，我觉得自己还像个蹒跚学步的孩子。我怕自己忙着忙着，心里却空了。所以我读书、看剧、听播客，借别人的眼睛看看世界，也慢慢弄明白自己在乎什么。
+
+    我打羽毛球、健身、徒步，让身体一点点强壮起来。对天性内向的我来说，更需要勇气的练习，是主动和人说话。无论是身边的人，还是在社交媒体上认识的朋友，我都试着先聊几句日常，有时也能聊到彼此心里去。
+
+    每当我愿意多问一句、多听一会儿，世界就比原来大了一点。这个过程有挣扎，也有痛苦。愿我始终向着阳光，慢慢成为一个更开朗的人。
   name: "梁恒龙"
   profile_intro: "我是一名 AI 工程师，关注 LLM 应用、机器学习与后端开发。我希望将智能算法与实际软件系统连接起来，让模型能力服务于具体的问题。"
   profile_detail: "我的技术背景涉及多智能体系统与后端工程。在工程实践中，我重视系统的可靠性与可维护性，也关注人们如何理解、学习和使用技术，希望在技术实现与使用体验之间做出更好的设计决策。"
@@ -118,6 +124,12 @@ zh:
   personal_status: "喝奶茶中"
   signature: "持续发疯ing"
 en:
+  beyond_work: |
+    When it comes to living, I am still a child learning to walk. I keep seeking nourishment for my inner world, hoping not to become hollow amid the routines of everyday life.
+
+    I broaden my horizons through books, TV shows, and podcasts; strengthen my body through badminton, working out, and hiking; and challenge my own shyness and introversion by engaging in both small talk and deep conversations with people around me and those I meet online.
+
+    Little by little, I am expanding the boundaries of my understanding and becoming a more cheerful and outgoing person. Growth often comes with struggle and pain, but I hope to always maintain a positive outlook and keep moving forward.
   name: "Henglong Liang"
   profile_intro: "I’m an AI engineer focused on LLM applications, machine learning, and backend development. I aim to connect intelligent algorithms with practical software systems, turning model capabilities into useful solutions."
   profile_detail: "My background includes multi-agent systems and backend engineering. I care about reliability and maintainability, as well as how people understand, learn, and interact with technology—bringing a user-centered perspective to engineering decisions."
@@ -153,7 +165,7 @@ en:
     - period: "Sep 2019 — Jun 2023"
       title: "Bachelor’s Degree · Information Engineering"
       organization: "South China University of Technology"
-      description: "Top 10% in undergraduate studies. Huawei Intelligent Base scholarship (2022); Second Prize in the Mathematical Contest in Modeling (2021). Served as class representative and led the Baibuti student organization's visual design team."
+      description: "Top 10% in undergraduate studies. Huawei Intelligent Base scholarship (2022); Second Prize in the Mathematical Contest in Modeling (2021). "
   research:
     - value: "3"
       title: "Patents"

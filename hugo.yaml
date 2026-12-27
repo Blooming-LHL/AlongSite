@@ -85,3 +85,10 @@ markup:
 privacy:
   googleAnalytics:
     disable: true
+
+module:
+  mounts:
+    - source: assets
+      target: assets
+    - source: node_modules/mermaid/dist/mermaid.min.js
+      target: assets/js/mermaid.min.js

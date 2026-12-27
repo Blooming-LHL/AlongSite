@@ -1,0 +1,23 @@
+{{ $en := eq . "en" }}
+{{ with hugo.Data.photos }}
+  {{ $photos := sort . "created" "desc" }}
+  <details class="life-gallery" data-pagefind-ignore>
+    <summary>
+      <span class="life-stack" aria-hidden="true">
+        {{ range first 3 $photos }}
+          <span><img src="{{ .src | relURL }}" alt="" loading="lazy"><span>{{ .title }}</span></span>
+        {{ end }}
+      </span>
+      <span class="life-toggle">{{ if $en }}View all photos{{ else }}展开全部照片{{ end }} ({{ len $photos }})</span>
+      <span class="life-toggle">{{ if $en }}Hide photos{{ else }}收起照片{{ end }}</span>
+    </summary>
+    <div class="life-grid">
+      {{ range $photos }}
+        <figure>
+          <a href="{{ .src | relURL }}"><img src="{{ .src | relURL }}" alt="{{ .title }}" loading="lazy"></a>
+          <figcaption>{{ .title }}</figcaption>
+        </figure>
+      {{ end }}
+    </div>
+  </details>
+{{ end }}

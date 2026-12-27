@@ -184,3 +184,7 @@ img { max-width: 100%; height: auto; }
 .blog-brand { display: block; font-size: 28px; font-weight: 750; text-decoration: none; }
 .blog-brand span { color: var(--accent); }
 .blog-brand small { display: block; font-size: 12px; font-weight: 400; color: var(--muted); }
+
+.mermaid-chart { margin:20px auto; overflow:auto; max-width:100%; text-align:center; }
+.mermaid-chart > svg { display:block; margin:auto; width:100%; min-width:490px; height:auto; }
+.mermaid-chart > pre { white-space:pre; text-align:left; overflow:auto; }

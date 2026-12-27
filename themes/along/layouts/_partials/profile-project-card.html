@@ -1,4 +1,81 @@
 {{ $project := .project }}{{ $ui := .ui }}
+{{ $case := index ($project.Params.case_study | default dict) .lang }}
+{{ if and $case (strings.TrimSpace $project.Plain) }}
+<article class="profile-project-card profile-case">
+  <span class="profile-project-number" aria-hidden="true">{{ printf "%02d" (add .index 1) }}</span>
+  <div class="profile-case-layout">
+    <div>
+      <header class="profile-project-header">
+        <div class="profile-project-meta">{{ substr $project.Params.case_study.month 0 4 }} · {{ $case.context }}</div>
+        <h3>{{ $case.title }}</h3>
+      </header>
+      <p class="profile-project-description">{{ $case.summary }}</p>
+      <p class="case-work">{{ $case.work }}</p>
+      <div class="case-result">{{ $case.before }} <span>→</span> <strong>{{ $case.after }}</strong></div>
+      <p class="case-comparison">{{ $case.comparison }}</p>
+      <a class="case-link" href="{{ $project.RelPermalink }}">{{ $case.link }} <span aria-hidden="true">→</span></a>
+    </div>
+    <figure class="case-diagram">
+      <div class="case-flow">
+        <div class="case-panel">
+          <strong>{{ $case.input }}</strong>
+          <div class="case-capacity">{{ $case.capacity }}</div>
+          <div class="case-components">
+            <div><span></span><span>CPU</span><span>GB</span></div>
+            {{ range $i, $name := $case.components }}
+            <div><span>{{ $name }}</span><span>{{ index (slice 12 6 4 2) $i }}</span><span>{{ index (slice 40 16 16 8) $i }}</span></div>
+            {{ end }}
+          </div>
+        </div>
+        <span aria-hidden="true">→</span>
+        <div class="case-panel">
+          <strong>✓ {{ $case.output }}</strong>
+          <div class="case-meters">
+            <label>{{ $case.cpu }} <b>24 / 32</b><progress value="24" max="32"></progress></label>
+            <label>{{ $case.memory }} <b>80 / 128 GB</b><progress value="80" max="128"></progress></label>
+          </div>
+          <div class="case-free">{{ $case.remaining }}</div>
+        </div>
+      </div>
+      <figcaption>{{ $case.caption }}</figcaption>
+    </figure>
+  </div>
+  {{ with $case.workflow }}
+  <details class="case-details">
+    <summary><span>{{ $case.show }}</span><span>{{ $case.hide }}</span></summary>
+    <ol class="planning-flow" role="list">
+      {{ range $index, $step := .steps }}
+      <li>
+        <div class="planning-title"><span>0{{ add $index 1 }}</span>{{ $step }}</div>
+        <div class="planning-stage">
+          {{ if eq $index 0 }}
+            <div class="planning-server">
+              <svg aria-hidden="true" viewBox="0 0 40 36" width="38" fill="none" stroke="currentColor" stroke-width="1.7">
+                <rect x="3" y="3" width="34" height="12" rx="3"/><rect x="3" y="21" width="34" height="12" rx="3"/>
+                <path d="M8 9h3m3 0h3M8 27h3m3 0h3"/><circle cx="31" cy="9" r="1"/><circle cx="31" cy="27" r="1"/>
+              </svg>
+              <div>{{ $case.input }}<br><b>{{ $case.capacity }}</b></div>
+            </div>
+            <div class="planning-product">{{ $case.workflow.product }}<br><b>PolarDB-X</b></div>
+          {{ else if eq $index 1 }}
+            <span class="planning-chat">{{ $case.workflow.question }}</span>
+            <span class="planning-chat reply">{{ $case.workflow.reply }}</span>
+            <small>✓ {{ $case.workflow.confirm }}</small>
+          {{ else if eq $index 2 }}
+            {{ range $case.workflow.checks }}<div class="planning-check">{{ . }}</div>{{ end }}
+          {{ else }}
+            <strong>✓ {{ $case.output }}</strong>
+            <div>{{ $case.remaining }}</div>
+            <small>{{ $case.workflow.verdict }}</small>
+          {{ end }}
+        </div>
+      </li>
+      {{ end }}
+    </ol>
+  </details>
+  {{ end }}
+</article>
+{{ else }}
 <article class="profile-project-card">
   <span class="profile-project-number" aria-hidden="true">{{ printf "%02d" (add .index 1) }}</span>
   <div class="profile-project-content">
@@ -19,3 +96,4 @@
     </footer>{{ end }}
   </div>
 </article>
+{{ end }}

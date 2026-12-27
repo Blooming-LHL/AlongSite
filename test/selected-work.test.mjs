@@ -31,10 +31,10 @@ before(async () => {
   await write(path.join(content, 'about.md'), page('title: 中文简介\nurl: "/cn/about"\nlayout: about\nprofile_language: zh'));
   await write(path.join(content, 'projects/_index.md'), page('title: Projects'));
   await write(path.join(content, 'projects/alpha.md'), page(
-    'title: "Alpha 项目"\nslug: alpha\ndescription: "原始中文描述"\nfeatured: true\nweight: 10\nstatus: "Active"\nstack: ["Go", "Hugo"]\ngithub: "https://github.com/example/alpha"\ndemo: "https://example.com/alpha"',
+    'title: "Alpha 项目"\nslug: alpha\ndescription: "原始中文描述"\nfeatured: true\ndate: 2025-01-01\nweight: 30\nstatus: "Active"\nstack: ["Go", "Hugo"]\ngithub: "https://github.com/example/alpha"\ndemo: "https://example.com/alpha"',
   ));
   await write(path.join(content, 'projects/beta.md'), page(
-    'title: "Beta 项目"\nslug: beta\ndescription: "第二个项目描述"\nfeatured: true\nweight: 20',
+    'title: "Beta 项目"\nslug: beta\ndescription: "第二个项目描述"\nfeatured: true\ndate: 2024-12-01\nweight: 20',
   ));
   await write(path.join(content, 'projects/hidden.md'), page(
     'title: "Hidden 项目"\ndescription: "不应出现在个人主页"\nfeatured: false\nweight: 1',
@@ -51,14 +51,14 @@ before(async () => {
 
 after(async () => { if (tempRoot) await fs.rm(tempRoot, { recursive: true, force: true }); });
 
-test('English and Chinese profiles restore only featured work in weight order', options, () => {
+test('English and Chinese profiles restore only featured work in reverse chronological order', options, () => {
   for (const html of [english, chinese]) {
     const section = html.match(/<section[^>]*id="projects"[\s\S]*?<\/section>/)?.[0];
     assert.ok(section, 'profile has a projects section');
     assert.match(section, /Alpha 项目/);
     assert.match(section, /Beta 项目/);
     assert.doesNotMatch(section, /Hidden 项目|Unmarked 项目/);
-    assert.ok(section.indexOf('Alpha 项目') < section.indexOf('Beta 项目'), 'projects are sorted by ascending weight');
+    assert.ok(section.indexOf('Alpha 项目') < section.indexOf('Beta 项目'), 'projects are sorted by descending date');
     assert.doesNotMatch(section, /href="\/projects\/(?:alpha|beta)\/"/);
     assert.match(section, /原始中文描述/);
     assert.doesNotMatch(section, /DBStack|资源规划智能体|portfolio/);
@@ -66,9 +66,9 @@ test('English and Chinese profiles restore only featured work in weight order', 
   }
 });
 
-test('selected work does not populate skills, CV, or contact UI', options, () => {
+test('selected work leaves CV and contact UI unchanged', options, () => {
   for (const html of [english, chinese]) {
-    for (const id of ['skills', 'cv']) {
+    for (const id of ['cv']) {
       const section = html.match(new RegExp(`<section[^>]*id="${id}"[\\s\\S]*?<\\/section>`))?.[0];
       assert.ok(section, `${id} section remains present`);
       assert.doesNotMatch(section, /<a |<p>|<ul|<button|<img/);
